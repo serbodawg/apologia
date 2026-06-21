@@ -47,7 +47,7 @@ export async function signup(formData: FormData) {
     if (error.message.includes('already registered')) {
       return { error: 'auth.emailInUse' }
     }
-    console.error('Signup error:', error.message)
+    console.error('Signup error:', JSON.stringify({ message: error.message, status: error.status, code: (error as any)?.code }, null, 2))
     return { error: 'auth.signupError' }
   }
 
