@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslation } from '@/hooks/useTranslation'
 import { useUser } from '@/hooks/useUser'
-import { login, discordLogin } from './actions'
+import { createClient } from '@/lib/supabase-client'
+import { login } from './actions'
 
 export default function LoginPage() {
   const { t } = useTranslation()
@@ -26,8 +27,13 @@ export default function LoginPage() {
   const handleDiscordLogin = async () => {
     setError('')
     setSubmitting(true)
-    const redirectTo = `${window.location.origin}/auth/callback`
-    await discordLogin(redirectTo)
+    const supabase = createClient()
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'discord',
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    })
+    setSubmitting(false)
+    if (oauthError) setError(t('auth.loginError'))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
