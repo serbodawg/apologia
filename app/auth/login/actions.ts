@@ -55,6 +55,20 @@ export async function signup(formData: FormData) {
   redirect('/')
 }
 
+export async function discordLogin(redirectTo: string) {
+  const supabase = await createServerSupabase()
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'discord',
+    options: { redirectTo },
+  })
+  if (error) {
+    console.error('Discord login error:', error.message)
+    return { error: 'auth.loginError' }
+  }
+  if (data?.url) redirect(data.url)
+  return { error: 'auth.loginError' }
+}
+
 export async function logout() {
   const supabase = await createServerSupabase()
   await supabase.auth.signOut()
